@@ -1,5 +1,6 @@
 import BundleCard from "./BundleCard";
 import { money } from "../utils/format";
+import React  from "react"
 
 export default function BundleGrid({ bundles, selectedBundleId, onSelect, onPitch }) {
   const selectedBundle = bundles.find((bundle) => bundle.id === selectedBundleId);

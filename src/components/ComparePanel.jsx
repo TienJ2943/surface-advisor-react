@@ -1,4 +1,5 @@
 import { money } from "../utils/format";
+import React  from "react";
 
 function getCompareRows(a, b) {
   return [

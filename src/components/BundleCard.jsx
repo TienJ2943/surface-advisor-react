@@ -1,4 +1,5 @@
 import { money } from "../utils/format";
+import React  from "react";
 
 export default function BundleCard({ bundle, selected, onSelect }) {
   return (
