@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Sidebar from "./components/Sidebar";
 import Tabs from "./components/Tabs";
 import ProductGrid from "./components/ProductGrid";
 import ProductDetail from "./components/ProductDetail";
 import BundleGrid from "./components/BundleGrid";
 import ComparePanel from "./components/ComparePanel";
+import AiAdvisor from "./components/AiAdvisor";
 import { products } from "./data/products";
 import { bundles } from "./data/bundles";
 import { filterBundles, filterProducts, toggleArrayItem } from "./utils/filterProducts";
@@ -18,6 +19,7 @@ const initialFilters = {
 };
 
 export default function App() {
+  const advisorRef = useRef(null);
   const [filters, setFilters] = useState(initialFilters);
   const [selectedProductId, setSelectedProductId] = useState(null);
   const [selectedBundleId, setSelectedBundleId] = useState(null);
@@ -55,11 +57,7 @@ export default function App() {
   }
 
   function sendPrompt(prompt) {
-    if (typeof window.sendPrompt === "function") {
-      window.sendPrompt(prompt);
-      return;
-    }
-    console.log(prompt);
+    advisorRef.current?.sendPrompt(prompt);
   }
 
   return (
@@ -125,6 +123,14 @@ export default function App() {
           />
         )}
       </main>
+
+      <AiAdvisor
+        ref={advisorRef}
+        onSelectProduct={(id) => {
+          setSelectedProductId(id);
+          setActiveTab("products");
+        }}
+      />
     </div>
   );
 }
