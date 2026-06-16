@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import Sidebar from "./components/Sidebar";
 import Tabs from "./components/Tabs";
 import ProductGrid from "./components/ProductGrid";
@@ -131,6 +132,7 @@ export default function App() {
           setActiveTab("products");
         }}
       />
+      <Analytics />
     </div>
   );
 }
