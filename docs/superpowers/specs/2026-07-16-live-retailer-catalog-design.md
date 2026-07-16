@@ -123,23 +123,24 @@ The frontend catalog/compare views and the existing `AiAdvisor` chat both end up
    - Checks Vercel KV for the cached catalog (`key: "jbhifi:catalog"`).
    - **Cache hit:** use cached normalized product list.
    - **Cache miss:** fetch all 15 collection handles in parallel via `jbhifi.js#fetchCollection(handle)`, flatten results, de-duplicate by `handle` (a product could theoretically appear in more than one collection), run each through `normalize.js` (which also drops non-laptop-class items), cache the resulting list in Vercel KV with a 6–12h TTL, then use it.
-3. `normalize.js#normalizeProduct` maps each raw JB Hi-Fi product into the common `Product` shape:
+3. `normalize.js#normalizeProduct` maps each raw JB Hi-Fi product into the common `Product` shape. This intentionally matches the field names the existing components (`ProductDetail.jsx`, `ComparePanel.jsx`) already read as top-level scalars — `proc`/`ram`/`stor`/`disp` are NOT nested under a `specs` object:
    ```
    {
      id,            // JB Hi-Fi product handle (string)
      name,          // title
      price,         // variants[0].price, parsed to a number
-     image,         // images[0].src
+     imageUrl,      // images[0].src
      url,           // https://www.jbhifi.com.au/products/{handle}
      retailer,      // "JB Hi-Fi"
-     brand,         // vendor, title-cased
+     brand,         // vendor, as provided by JB Hi-Fi
      cat,           // "Laptop" | "2-in-1", classified from title
      uses,          // string[] subset of ["personal","school","business"], heuristically
                      // inferred from price (see Frontend changes)
      inStock,       // boolean, from "InStock" tag presence
-     specs: {       // fields present only if the title-parse regex matched that part
-       proc, ram, stor, disp
-     }
+     proc, ram, stor, disp,  // each present only if the title-parse regex matched that
+                              // part; absent (undefined) otherwise
+     specs,         // string[] of short chip labels for ProductCard, built from
+                     // whichever of disp/proc/ram/stor were found (existing UI contract)
    }
    ```
 4. `search-products.js` filters the cached catalog in-memory against the request's filters and returns the result as JSON.
