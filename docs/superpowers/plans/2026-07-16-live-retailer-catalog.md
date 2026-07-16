@@ -452,7 +452,7 @@ Expected: FAIL with "Cannot find module './normalize.js'"
 Create `api/lib/normalize.js`:
 
 ```js
-const LAPTOP_KEYWORDS_RE = /laptop|notebook|chromebook|2-in-1/i;
+const LAPTOP_KEYWORDS_RE = /laptop|notebook|chromebook|2-in-1|surface pro/i;
 const TWO_IN_ONE_RE = /2-in-1|detachable|surface pro/i;
 
 const DISPLAY_RE = /(\d{1,2}(?:\.\d)?)-?(?:inch|")/i;
