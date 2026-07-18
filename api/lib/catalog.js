@@ -21,6 +21,7 @@ const COLLECTION_HANDLES = [
   "hot-deals-on-notebook-computers",
   "extended-range-gaming-pcs-and-laptops",
   "home-office-essentials-computers-and-laptops",
+  "cheap-laptops_1784av4a5cowlorqwenhud",
 ];
 
 // Second-tier, in-process memo. Covers the common case where no Vercel KV
