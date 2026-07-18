@@ -5,6 +5,7 @@ import {
   inferUses,
   parseSpecsFromTitle,
   normalizeProduct,
+  normalizeHit,
 } from "./normalize.js";
 
 const FIXTURES = {
@@ -234,5 +235,94 @@ describe("normalizeProduct", () => {
   it("marks a product without the InStock tag as out of stock", () => {
     const outOfStock = { ...FIXTURES.hpChromebook, tags: ["Brand:Hp"] };
     expect(normalizeProduct(outOfStock).inStock).toBe(false);
+  });
+});
+
+// Records from JB Hi-Fi's Algolia search index (shopify_products_families),
+// captured live 2026-07-19. This is the same source the jbhifi.com.au
+// category pages query, so it covers brands the collection feeds never
+// exposed (Apple, Gigabyte, Aftershock, ...).
+const HITS = {
+  dell: {
+    title: 'Dell 15 DC15255 15.6" FHD 120Hz Laptop (Ryzen 3)[512GB]',
+    handle: "dell-15-dc15255-15-6-fhd-120hz-laptop-ryzen-3512gb",
+    vendor: "DELL",
+    price: 849,
+    product_image:
+      "https://cdn.shopify.com/s/files/1/0024/9803/5810/files/829793-Product-0-I-638912465402323891.jpg?v=1755649811",
+    availability: { overallStatus: "InStock" },
+  },
+  macbookPro: {
+    title: "Apple MacBook Pro 14-inch with M5 Chip, 1TB/24GB (Space Black)",
+    handle: "apple-macbook-pro-14-inch-with-m5-chip-1tb-24gb-space-black",
+    vendor: "APPLE",
+    price: 3499,
+    product_image: "https://cdn.shopify.com/s/files/1/0024/9803/5810/files/mbp14.jpg",
+    availability: { overallStatus: "AwaitingStock" },
+  },
+  surface7thEd: {
+    title:
+      'Microsoft Surface Laptop (7th Edition) Copilot+ AI PC 13.8" Snapdragon X Plus 10 core/16GB/512GB (Sapphire)',
+    handle: "microsoft-surface-laptop-7th-edition-13-8-snapdragon-x-plus-16gb-512gb-sapphire",
+    vendor: "MICROSOFT",
+    price: 1699,
+    product_image: "https://cdn.shopify.com/s/files/1/0024/9803/5810/files/surface7.jpg",
+    availability: { overallStatus: "LimitedStock" },
+  },
+};
+
+describe("parseSpecsFromTitle (Algolia catalog title formats)", () => {
+  it("parses an Apple MacBook title with an M-series chip and TB/GB combo", () => {
+    expect(parseSpecsFromTitle(HITS.macbookPro.title)).toEqual({
+      disp: '14"',
+      stor: "1TB",
+      ram: "24GB",
+      proc: "M5 Chip",
+    });
+  });
+
+  it("treats the larger value of a GB/GB combo as storage regardless of order", () => {
+    expect(parseSpecsFromTitle(HITS.surface7thEd.title)).toEqual(
+      expect.objectContaining({ stor: "512GB", ram: "16GB" })
+    );
+  });
+});
+
+describe("normalizeHit", () => {
+  it("maps an Algolia hit to the Product shape", () => {
+    expect(normalizeHit(HITS.dell)).toEqual({
+      id: "dell-15-dc15255-15-6-fhd-120hz-laptop-ryzen-3512gb",
+      name: 'Dell 15 DC15255 15.6" FHD 120Hz Laptop (Ryzen 3)[512GB]',
+      price: 849,
+      imageUrl:
+        "https://cdn.shopify.com/s/files/1/0024/9803/5810/files/829793-Product-0-I-638912465402323891.jpg?v=1755649811",
+      url: "https://www.jbhifi.com.au/products/dell-15-dc15255-15-6-fhd-120hz-laptop-ryzen-3512gb",
+      retailer: "JB Hi-Fi",
+      brand: "DELL",
+      cat: "Laptop",
+      uses: ["personal", "school"],
+      inStock: true,
+      disp: '15.6"',
+      stor: "512GB",
+      proc: "Ryzen 3",
+      specs: ['15.6" display', "Ryzen 3", "512GB"],
+    });
+  });
+
+  it("normalizes a MacBook even though its title has no 'laptop' keyword", () => {
+    const product = normalizeHit(HITS.macbookPro);
+    expect(product).not.toBeNull();
+    expect(product.brand).toBe("APPLE");
+    expect(product.cat).toBe("Laptop");
+  });
+
+  it("treats LimitedStock as in stock and AwaitingStock as out of stock", () => {
+    expect(normalizeHit(HITS.surface7thEd).inStock).toBe(true);
+    expect(normalizeHit(HITS.macbookPro).inStock).toBe(false);
+  });
+
+  it("returns null for a record missing a handle or title", () => {
+    expect(normalizeHit({ title: "No handle" })).toBeNull();
+    expect(normalizeHit({ handle: "no-title" })).toBeNull();
   });
 });
