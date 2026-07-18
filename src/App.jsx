@@ -11,6 +11,7 @@ import { bundles } from "./data/bundles";
 import { filterBundles, filterProducts, toggleArrayItem } from "./utils/filterProducts";
 import { fetchProducts } from "./utils/api";
 import { deriveFilterOptions } from "./utils/deriveFilterOptions";
+import { sortProducts } from "./utils/sortProducts";
 
 const initialFilters = {
   uses: [],
@@ -31,6 +32,7 @@ export default function App() {
   const [products, setProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [productsError, setProductsError] = useState(false);
+  const [sortKey, setSortKey] = useState("featured");
 
   useEffect(() => {
     fetchProducts()
@@ -41,6 +43,7 @@ export default function App() {
 
   const filterOptions = useMemo(() => deriveFilterOptions(products), [products]);
   const filteredProducts = useMemo(() => filterProducts(products, filters), [products, filters]);
+  const sortedProducts = useMemo(() => sortProducts(filteredProducts, sortKey), [filteredProducts, sortKey]);
   const filteredBundles = useMemo(() => filterBundles(bundles, filters.uses), [filters.uses]);
 
   const selectedProduct = products.find((product) => product.id === selectedProductId) || null;
@@ -106,13 +109,26 @@ export default function App() {
           <>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-medium text-slate-900">Recommended products</h2>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-500">
-                {filteredProducts.length} match{filteredProducts.length !== 1 ? "es" : ""}
-              </span>
+              <div className="flex items-center gap-2">
+                <select
+                  className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] text-slate-600"
+                  value={sortKey}
+                  onChange={(event) => setSortKey(event.target.value)}
+                >
+                  <option value="featured">Featured</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="name">Name</option>
+                  <option value="brand">Brand</option>
+                </select>
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-500">
+                  {filteredProducts.length} match{filteredProducts.length !== 1 ? "es" : ""}
+                </span>
+              </div>
             </div>
 
             <ProductGrid
-              products={filteredProducts}
+              products={sortedProducts}
               selectedId={selectedProductId}
               compareA={compareA}
               compareB={compareB}
