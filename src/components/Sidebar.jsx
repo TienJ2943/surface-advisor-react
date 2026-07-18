@@ -22,7 +22,7 @@ export default function Sidebar({ filters, onToggle, onPriceChange, onReset, bra
           <rect x="12" y="12" width="10" height="10" fill="#FFB900" />
         </svg>
         <div>
-          <p className="text-[13px] font-medium text-slate-900">Surface Advisor</p>
+          <p className="text-[13px] font-medium text-slate-900">Laptop Advisor</p>
           <p className="text-[10px] text-slate-500">Product recommender</p>
         </div>
       </div>
