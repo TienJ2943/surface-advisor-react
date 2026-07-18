@@ -138,12 +138,6 @@ export default function App() {
               onReset={resetFilters}
               onAdvise={(product) => sendPrompt(`Tell me more about the ${product.name} — key selling points, who it's best for, and how I should pitch it to a customer.`)}
             />
-
-            <ProductDetail
-              product={selectedProduct}
-              selectedBundle={selectedBundle}
-              onClose={() => setSelectedProductId(null)}
-            />
           </>
         )}
 
@@ -165,6 +159,12 @@ export default function App() {
           />
         )}
       </main>
+
+      <ProductDetail
+        product={selectedProduct}
+        selectedBundle={selectedBundle}
+        onClose={() => setSelectedProductId(null)}
+      />
 
       <AiAdvisor
         ref={advisorRef}
