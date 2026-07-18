@@ -17,7 +17,7 @@ const initialFilters = {
   brands: [],
   cats: [],
   ram: [],
-  maxPrice: 2800,
+  maxPrice: 10000,
 };
 
 export default function App() {
