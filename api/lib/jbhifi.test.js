@@ -25,6 +25,7 @@ describe("fetchAllLaptops", () => {
       'category_hierarchy:"Laptops" AND availability.displayProduct:true'
     );
     expect(body.page).toBe(0);
+    expect(body.attributesToRetrieve).toContain("facets");
   });
 
   it("concatenates hits across multiple pages", async () => {

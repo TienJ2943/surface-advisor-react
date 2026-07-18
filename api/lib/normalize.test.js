@@ -4,6 +4,7 @@ import {
   inferUses,
   parseSpecsFromTitle,
   normalizeHit,
+  extractSpecifications,
 } from "./normalize.js";
 
 const FIXTURES = {
@@ -244,6 +245,7 @@ describe("normalizeHit", () => {
       cat: "Laptop",
       uses: ["personal", "school"],
       inStock: true,
+      specifications: {},
       disp: '15.6"',
       stor: "512GB",
       proc: "Ryzen 3",
@@ -276,5 +278,97 @@ describe("normalizeHit", () => {
     expect(withVendor("DELL XPS")).toBe("DELL");
     expect(withVendor("AFTERSHOCK PC")).toBe("AFTERSHOCK");
     expect(withVendor("MICROSOFT")).toBe("MICROSOFT");
+  });
+});
+
+// Facet sheets captured live from the Algolia index on 2026-07-19.
+const FACETS = {
+  legion: {
+    "Processor Type": ["Intel Core Ultra 9"],
+    "Processor Model Number": ["275HX"],
+    "Graphics card series": ["NVIDIA GeForce RTX 5070 Ti"],
+    "Graphics processor": [],
+    "Graphics memory": ["12GB"],
+    "RAM (GB)": [32],
+    "Total Storage": ["1TB"],
+    "Display size (inches)": [16],
+    "Screen Resolution": ["WQXGA"],
+    "Refresh Rate (Hz)": [240],
+    "Operating system": ["Windows 11 Home"],
+    "Product Weight (kg)": [2.42],
+    "Battery WHr": [80],
+  },
+  macbook: {
+    "Processor Type": ["Apple M5"],
+    "Processor Model Number": [],
+    "Graphics card series": [],
+    "Graphics processor": ["10 Core GPU"],
+    "Graphics memory": [],
+    "RAM (GB)": [24],
+    "Total Storage": ["1TB"],
+    "Display size (inches)": [14.2],
+    "Screen Resolution": ["Liquid Retina XDR display"],
+    "Refresh Rate (Hz)": [120],
+    "Operating system": ["MacOS Sonoma"],
+    "Product Weight (kg)": [],
+    "Battery WHr": [72.4],
+  },
+  aftershock: {
+    "Processor Type": ["AMD Ryzen 9"],
+    "RAM (GB)": ["32"],
+    "Operating system": ["Windows 11 Home"],
+    "Product Weight (kg)": ["6"],
+  },
+};
+
+describe("extractSpecifications", () => {
+  it("maps a full facet sheet to all 8 keys", () => {
+    expect(extractSpecifications(FACETS.legion)).toEqual({
+      cpu: "Intel Core Ultra 9 275HX",
+      gpu: "NVIDIA GeForce RTX 5070 Ti 12GB",
+      ram: "32GB",
+      storage: "1TB",
+      display: '16" WQXGA 240Hz',
+      os: "Windows 11 Home",
+      weight: "2.42 kg",
+      battery: "80 WHr",
+    });
+  });
+
+  it("falls back to Graphics processor and omits keys with empty arrays", () => {
+    expect(extractSpecifications(FACETS.macbook)).toEqual({
+      cpu: "Apple M5",
+      gpu: "10 Core GPU",
+      ram: "24GB",
+      storage: "1TB",
+      display: '14.2" Liquid Retina XDR display 120Hz',
+      os: "MacOS Sonoma",
+      battery: "72.4 WHr",
+    });
+  });
+
+  it("handles string-typed numbers and sparse sheets", () => {
+    expect(extractSpecifications(FACETS.aftershock)).toEqual({
+      cpu: "AMD Ryzen 9",
+      ram: "32GB",
+      os: "Windows 11 Home",
+      weight: "6 kg",
+    });
+  });
+
+  it("returns an empty object for missing facets", () => {
+    expect(extractSpecifications(undefined)).toEqual({});
+    expect(extractSpecifications({})).toEqual({});
+  });
+});
+
+describe("normalizeHit specifications", () => {
+  it("attaches extracted specifications to the product", () => {
+    const product = normalizeHit({ ...HITS.dell, facets: FACETS.legion });
+    expect(product.specifications.cpu).toBe("Intel Core Ultra 9 275HX");
+  });
+
+  it("attaches an empty object when the hit has no facets", () => {
+    expect(normalizeHit(HITS.dell).specifications).toEqual({});
   });
 });

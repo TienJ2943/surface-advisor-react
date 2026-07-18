@@ -11,7 +11,7 @@ const ALGOLIA_URL = `https://${ALGOLIA_APP_ID}-dsn.algolia.net/1/indexes/${ALGOL
 // collections (Apple, Gigabyte, Alienware, ...).
 const LAPTOP_FILTERS = 'category_hierarchy:"Laptops" AND availability.displayProduct:true';
 
-const HIT_ATTRIBUTES = ["title", "handle", "vendor", "price", "product_image", "availability"];
+const HIT_ATTRIBUTES = ["title", "handle", "vendor", "price", "product_image", "availability", "facets"];
 
 export async function fetchAllLaptops() {
   const hits = [];

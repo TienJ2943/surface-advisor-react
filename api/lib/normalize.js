@@ -63,6 +63,57 @@ function parentBrand(vendor) {
   return vendor.split(/[\s-]+/)[0];
 }
 
+// Facet values arrive as arrays whose first element may be a number or a
+// string; empty arrays and empty strings mean "not provided".
+function firstFacet(facets, key) {
+  const value = facets?.[key]?.[0];
+  if (value === undefined || value === null || value === "") return undefined;
+  return String(value);
+}
+
+export function extractSpecifications(facets) {
+  const specifications = {};
+
+  const cpu = [firstFacet(facets, "Processor Type"), firstFacet(facets, "Processor Model Number")]
+    .filter(Boolean)
+    .join(" ");
+  if (cpu) specifications.cpu = cpu;
+
+  const gpuName = firstFacet(facets, "Graphics card series") ?? firstFacet(facets, "Graphics processor");
+  if (gpuName) {
+    const gpuMemory = firstFacet(facets, "Graphics memory");
+    specifications.gpu = gpuMemory ? `${gpuName} ${gpuMemory}` : gpuName;
+  }
+
+  const ram = firstFacet(facets, "RAM (GB)");
+  if (ram) specifications.ram = `${ram}GB`;
+
+  const storage = firstFacet(facets, "Total Storage");
+  if (storage) specifications.storage = storage;
+
+  const displaySize = firstFacet(facets, "Display size (inches)");
+  const refreshRate = firstFacet(facets, "Refresh Rate (Hz)");
+  const display = [
+    displaySize && `${displaySize}"`,
+    firstFacet(facets, "Screen Resolution"),
+    refreshRate && `${refreshRate}Hz`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  if (display) specifications.display = display;
+
+  const os = firstFacet(facets, "Operating system");
+  if (os) specifications.os = os;
+
+  const weight = firstFacet(facets, "Product Weight (kg)");
+  if (weight) specifications.weight = `${weight} kg`;
+
+  const battery = firstFacet(facets, "Battery WHr");
+  if (battery) specifications.battery = `${battery} WHr`;
+
+  return specifications;
+}
+
 // Normalizes a record from JB Hi-Fi's Algolia index (shopify_products_families).
 // Records are pre-filtered to the Laptops category by the search query, so no
 // title-keyword gate is needed (MacBook titles never say "laptop").
@@ -83,6 +134,7 @@ export function normalizeHit(hit) {
     cat: classifyCategory(hit.title),
     uses: inferUses(price),
     inStock: IN_STOCK_STATUSES.has(hit.availability?.overallStatus),
+    specifications: extractSpecifications(hit.facets),
     ...parsedSpecs,
     specs: buildSpecChips(parsedSpecs),
   };
