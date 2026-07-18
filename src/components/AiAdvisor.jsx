@@ -1,5 +1,4 @@
 import React, { forwardRef, useImperativeHandle, useRef, useState, useEffect } from "react";
-import { products } from "../data/products";
 import { money } from "../utils/format";
 
 function MiniProductCard({ product, onSelect }) {
@@ -41,7 +40,7 @@ function TypingDots() {
   );
 }
 
-const AiAdvisor = forwardRef(function AiAdvisor({ onSelectProduct }, ref) {
+const AiAdvisor = forwardRef(function AiAdvisor({ onSelectProduct, products }, ref) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [history, setHistory] = useState([]);
@@ -127,7 +126,7 @@ const AiAdvisor = forwardRef(function AiAdvisor({ onSelectProduct }, ref) {
           <div className="flex flex-shrink-0 items-center justify-between bg-[#0078D4] px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-green-400" />
-              <span className="text-sm font-semibold text-white">AI Surface Advisor</span>
+              <span className="text-sm font-semibold text-white">AI Laptop Advisor</span>
             </div>
             <div className="flex items-center gap-2">
               {messages.length > 0 && (
@@ -155,13 +154,13 @@ const AiAdvisor = forwardRef(function AiAdvisor({ onSelectProduct }, ref) {
             {messages.length === 0 && (
               <div className="mt-8 text-center text-[11px] text-slate-400">
                 <p className="mb-2 text-3xl">💬</p>
-                <p className="font-medium text-slate-500">Ask me about Surface devices</p>
+                <p className="font-medium text-slate-500">Ask me about laptops</p>
                 <p className="mt-2 text-[10px]">Try:</p>
                 <div className="mt-1.5 flex flex-wrap justify-center gap-1.5">
                   {[
                     "Best laptop for a student under $2k",
                     "Portable 2-in-1 for business travel",
-                    "Most powerful Surface available",
+                    "Best value laptop right now",
                   ].map((prompt) => (
                     <button
                       key={prompt}
@@ -221,7 +220,7 @@ const AiAdvisor = forwardRef(function AiAdvisor({ onSelectProduct }, ref) {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about Surface devices…"
+              placeholder="Ask about laptops…"
               disabled={loading}
               className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-[11px] focus:border-[#0078D4] focus:outline-none disabled:opacity-50"
             />

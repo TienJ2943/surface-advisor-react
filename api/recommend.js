@@ -1,21 +1,22 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { products } from "../src/data/products.js";
+import { getCatalog } from "./lib/catalog.js";
 
 const client = new Anthropic();
 
-const SYSTEM = `You are a friendly Microsoft Surface sales advisor helping retail staff recommend devices to customers.
+const SYSTEM = `You are a friendly laptop sales advisor helping retail staff recommend devices to customers, using JB Hi-Fi's live catalog.
 
 When a customer describes their needs, use the search_products tool to find matching devices from the catalog.
 Then recommend 2-3 specific products with clear, concise reasoning tailored to their situation.
 Always mention the price (in AUD) and key specs that matter for their use case.
 
-After mentioning each product by name, append [product:ID] immediately (e.g. "Surface Laptop 7 [product:2]").
+After mentioning each product by name, append [product:ID] immediately (e.g. "Lenovo Yoga 7 EVO [product:lenovo-yoga-7-evo-14-wuxga-2-in-1-oled-laptop-intel-core-ultra-5512gb]").
 This marker is stripped before display — it is used to show a product card. Include it for every product you recommend.
 
 Keep responses concise and helpful. Focus on why each device fits the customer's specific needs.`;
 
-function searchProducts({ use_case, budget_max, category, prefer_compact }) {
-  let results = [...products];
+async function searchProducts({ use_case, budget_max, category, prefer_compact }) {
+  const catalog = await getCatalog();
+  let results = [...catalog];
 
   if (use_case) {
     results = results.filter((p) => p.uses.includes(use_case.toLowerCase()));
@@ -43,9 +44,7 @@ function searchProducts({ use_case, budget_max, category, prefer_compact }) {
     ram: p.ram,
     stor: p.stor,
     disp: p.disp,
-    bat: p.bat,
     uses: p.uses,
-    why: p.why,
   }));
 }
 
@@ -53,7 +52,7 @@ const tools = [
   {
     name: "search_products",
     description:
-      "Search the Surface product catalog by customer criteria. Call this when the customer describes their needs to find matching devices. Always call this before making recommendations.",
+      "Search the JB Hi-Fi laptop catalog by customer criteria. Call this when the customer describes their needs to find matching devices. Always call this before making recommendations.",
     input_schema: {
       type: "object",
       properties: {
@@ -109,7 +108,7 @@ export default async function handler(req, res) {
       let toolResult = "[]";
 
       if (toolBlock.name === "search_products") {
-        toolResult = JSON.stringify(searchProducts(toolBlock.input));
+        toolResult = JSON.stringify(await searchProducts(toolBlock.input));
       }
 
       messages.push({ role: "assistant", content: response.content });
@@ -131,8 +130,8 @@ export default async function handler(req, res) {
     const textBlock = response.content.find((b) => b.type === "text");
     const rawReply = textBlock?.text ?? "Sorry, I could not generate a recommendation. Please try again.";
 
-    const recommendedIds = [...rawReply.matchAll(/\[product:(\d+)\]/g)].map((m) => parseInt(m[1]));
-    const reply = rawReply.replace(/\[product:\d+\]/g, "").trim();
+    const recommendedIds = [...rawReply.matchAll(/\[product:([\w-]+)\]/g)].map((m) => m[1]);
+    const reply = rawReply.replace(/\[product:[\w-]+\]/g, "").trim();
 
     messages.push({ role: "assistant", content: response.content });
 

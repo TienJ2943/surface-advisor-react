@@ -1,5 +1,5 @@
 import FilterChip from "./FilterChip";
-import { BRANDS, CATEGORIES, RAMS, USES } from "../data/filterOptions";
+import { CATEGORIES, USES } from "../data/filterOptions";
 import React from "react";
 
 function Section({ label, children }) {
@@ -11,7 +11,7 @@ function Section({ label, children }) {
   );
 }
 
-export default function Sidebar({ filters, onToggle, onPriceChange, onReset }) {
+export default function Sidebar({ filters, onToggle, onPriceChange, onReset, brands, rams }) {
   return (
     <aside className="w-[260px] shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-4">
       <div className="mb-4 flex items-center gap-2 border-b border-slate-200 pb-3.5">
@@ -43,7 +43,7 @@ export default function Sidebar({ filters, onToggle, onPriceChange, onReset }) {
             className="w-full"
             type="range"
             min="400"
-            max="3200"
+            max="5000"
             step="50"
             value={filters.maxPrice}
             onChange={(event) => onPriceChange(Number(event.target.value))}
@@ -66,7 +66,7 @@ export default function Sidebar({ filters, onToggle, onPriceChange, onReset }) {
 
       <Section label="RAM">
         <div className="flex flex-wrap gap-1.5">
-          {RAMS.map((ram) => (
+          {rams.map((ram) => (
             <FilterChip key={ram} active={filters.ram.includes(ram)} onClick={() => onToggle("ram", ram)}>
               {ram}
             </FilterChip>
@@ -76,7 +76,7 @@ export default function Sidebar({ filters, onToggle, onPriceChange, onReset }) {
 
       <Section label="Brand">
         <div className="flex flex-wrap gap-1.5">
-          {BRANDS.map((brand) => (
+          {brands.map((brand) => (
             <FilterChip key={brand} active={filters.brands.includes(brand)} onClick={() => onToggle("brands", brand)}>
               {brand}
             </FilterChip>
