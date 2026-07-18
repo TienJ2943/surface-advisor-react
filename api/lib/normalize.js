@@ -1,4 +1,3 @@
-const LAPTOP_KEYWORDS_RE = /laptop|notebook|chromebook|2-in-1|surface pro/i;
 const TWO_IN_ONE_RE = /2-in-1|detachable|surface pro/i;
 
 const DISPLAY_RE = /(\d{1,2}(?:\.\d)?)-?(?:inch|")/i;
@@ -6,10 +5,6 @@ const CAPACITY_COMBO_RE = /(\d{1,4})\s?(GB|TB)\/(\d{1,4})\s?(GB|TB)/i;
 const BRACKETED_CAPACITY_RE = /[[(](\d{1,4}\s?(?:GB|TB))[\])]/i;
 const PROCESSOR_RE =
   /(Snapdragon\s+X\d?\s*(?:Plus|Elite)?|Intel\s+(?:Core\s+)?(?:Ultra\s+)?[\w-]+|MTK\d+|(?:AMD\s+)?Ryzen\s+(?:AI\s+)?\d+\s*\w*|M\d+(?:\s(?:Pro|Max|Ultra))?\s+Chip)/i;
-
-export function isLaptopProduct(rawProduct) {
-  return LAPTOP_KEYWORDS_RE.test(rawProduct.title);
-}
 
 export function classifyCategory(title) {
   return TWO_IN_ONE_RE.test(title) ? "2-in-1" : "Laptop";
@@ -80,28 +75,6 @@ export function normalizeHit(hit) {
     cat: classifyCategory(hit.title),
     uses: inferUses(price),
     inStock: IN_STOCK_STATUSES.has(hit.availability?.overallStatus),
-    ...parsedSpecs,
-    specs: buildSpecChips(parsedSpecs),
-  };
-}
-
-export function normalizeProduct(rawProduct) {
-  if (!isLaptopProduct(rawProduct)) return null;
-
-  const price = Number(rawProduct.variants?.[0]?.price ?? 0);
-  const parsedSpecs = parseSpecsFromTitle(rawProduct.title);
-
-  return {
-    id: rawProduct.handle,
-    name: rawProduct.title,
-    price,
-    imageUrl: rawProduct.images?.[0]?.src ?? null,
-    url: `https://www.jbhifi.com.au/products/${rawProduct.handle}`,
-    retailer: "JB Hi-Fi",
-    brand: rawProduct.vendor ?? "Unknown",
-    cat: classifyCategory(rawProduct.title),
-    uses: inferUses(price),
-    inStock: (rawProduct.tags ?? []).includes("InStock"),
     ...parsedSpecs,
     specs: buildSpecChips(parsedSpecs),
   };

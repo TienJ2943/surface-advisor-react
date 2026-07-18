@@ -1,10 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
-  isLaptopProduct,
   classifyCategory,
   inferUses,
   parseSpecsFromTitle,
-  normalizeProduct,
   normalizeHit,
 } from "./normalize.js";
 
@@ -81,32 +79,7 @@ const FIXTURES = {
     variants: [{ price: "1799.00", available: true }],
     images: [{ src: "https://cdn.shopify.com/s/files/1/0024/9803/5810/files/yoga7.jpg" }],
   },
-  nonLaptop: {
-    title: "Maisto Licensed 1:18 Scale Dodge Challenger Concept 2006 Diecast Model Car Blue",
-    handle: "maisto-diecast-car",
-    vendor: "MAISTO",
-    product_type: "MOVIES",
-    tags: ["Brand:Maisto", "InStock"],
-    variants: [{ price: "88.59", available: true }],
-    images: [{ src: "https://cdn.shopify.com/s/files/1/0024/9803/5810/files/car.jpg" }],
-  },
 };
-
-describe("isLaptopProduct", () => {
-  it("returns true for all 8 known live laptop titles", () => {
-    const laptopKeys = [
-      "surfaceLaptop", "surfacePro", "hpChromebook", "lenovoDuet",
-      "ideapad", "hp15a", "yoga5", "yoga7",
-    ];
-    for (const key of laptopKeys) {
-      expect(isLaptopProduct(FIXTURES[key])).toBe(true);
-    }
-  });
-
-  it("returns false for a non-laptop product", () => {
-    expect(isLaptopProduct(FIXTURES.nonLaptop)).toBe(false);
-  });
-});
 
 describe("classifyCategory", () => {
   it("classifies Surface Pro as 2-in-1", () => {
@@ -204,37 +177,6 @@ describe("parseSpecsFromTitle", () => {
       stor: "1TB",
       proc: "Intel Core Ultra 7-155H",
     });
-  });
-});
-
-describe("normalizeProduct", () => {
-  it("maps a raw product to the Product shape", () => {
-    expect(normalizeProduct(FIXTURES.surfaceLaptop)).toEqual({
-      id: "microsoft-surface-laptop-13-8-inch-snapdragon-x2-elite-512gb-16gb-black-8th-edition",
-      name: "Microsoft Surface Laptop 13.8-inch Snapdragon X2 Elite 512GB/16GB Black (8th Edition)",
-      price: 2399,
-      imageUrl: "https://cdn.shopify.com/s/files/1/0024/9803/5810/files/840572.jpg",
-      url: "https://www.jbhifi.com.au/products/microsoft-surface-laptop-13-8-inch-snapdragon-x2-elite-512gb-16gb-black-8th-edition",
-      retailer: "JB Hi-Fi",
-      brand: "MICROSOFT",
-      cat: "Laptop",
-      uses: ["business"],
-      inStock: true,
-      disp: '13.8"',
-      stor: "512GB",
-      ram: "16GB",
-      proc: "Snapdragon X2 Elite",
-      specs: ['13.8" display', "Snapdragon X2 Elite", "16GB RAM", "512GB"],
-    });
-  });
-
-  it("returns null for a non-laptop product", () => {
-    expect(normalizeProduct(FIXTURES.nonLaptop)).toBeNull();
-  });
-
-  it("marks a product without the InStock tag as out of stock", () => {
-    const outOfStock = { ...FIXTURES.hpChromebook, tags: ["Brand:Hp"] };
-    expect(normalizeProduct(outOfStock).inStock).toBe(false);
   });
 });
 

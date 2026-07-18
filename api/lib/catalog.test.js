@@ -1,29 +1,31 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("./jbhifi.js", () => ({ fetchCollection: vi.fn() }));
+vi.mock("./jbhifi.js", () => ({ fetchAllLaptops: vi.fn() }));
 vi.mock("./cache.js", () => ({ getCached: vi.fn(), setCached: vi.fn() }));
 
-import { fetchCollection } from "./jbhifi.js";
+import { fetchAllLaptops } from "./jbhifi.js";
 import { getCached, setCached } from "./cache.js";
 import { getCatalog, __clearCatalogMemoForTests } from "./catalog.js";
 
-const LAPTOP_A = {
-  title: "Test Laptop A 14-inch Intel N100 256GB",
+const HIT_A = {
+  title: 'Test Laptop A 14" Laptop (Intel N100)[256GB]',
   handle: "test-laptop-a",
   vendor: "TESTBRAND",
-  tags: ["InStock"],
-  variants: [{ price: "999.00" }],
-  images: [{ src: "https://example.com/a.jpg" }],
+  price: 999,
+  product_image: "https://example.com/a.jpg",
+  availability: { overallStatus: "InStock" },
 };
 
-const NON_LAPTOP = {
-  title: "Random Toy Car",
-  handle: "toy-car",
-  vendor: "TOYCO",
-  tags: ["InStock"],
-  variants: [{ price: "20.00" }],
-  images: [{ src: "https://example.com/toy.jpg" }],
+const HIT_B = {
+  title: "Apple MacBook Air 13-inch with M4 Chip, 256GB/16GB (Midnight)",
+  handle: "test-macbook-air",
+  vendor: "APPLE",
+  price: 1699,
+  product_image: "https://example.com/b.jpg",
+  availability: { overallStatus: "InStock" },
 };
+
+const INVALID_HIT = { title: "Record with no handle", price: 10 };
 
 describe("getCatalog", () => {
   beforeEach(() => {
@@ -37,17 +39,17 @@ describe("getCatalog", () => {
     const result = await getCatalog();
 
     expect(result).toEqual([{ id: "cached-product" }]);
-    expect(fetchCollection).not.toHaveBeenCalled();
+    expect(fetchAllLaptops).not.toHaveBeenCalled();
   });
 
-  it("fetches all collections, normalizes, dedupes, and caches on a cache miss", async () => {
+  it("fetches, normalizes, dedupes, and caches on a cache miss", async () => {
     getCached.mockResolvedValue(null);
-    fetchCollection.mockResolvedValue([LAPTOP_A, NON_LAPTOP]);
+    fetchAllLaptops.mockResolvedValue([HIT_A, HIT_B, HIT_A, INVALID_HIT]);
 
     const result = await getCatalog();
 
-    expect(result).toHaveLength(1);
-    expect(result[0].id).toBe("test-laptop-a");
+    const ids = result.map((p) => p.id);
+    expect(ids).toEqual(["test-laptop-a", "test-macbook-air"]);
     expect(setCached).toHaveBeenCalledWith(
       "jbhifi:catalog",
       expect.any(Array),
@@ -55,31 +57,17 @@ describe("getCatalog", () => {
     );
   });
 
-  it("de-duplicates products that appear in more than one collection", async () => {
+  it("propagates a fetch failure so the endpoint can signal an error", async () => {
     getCached.mockResolvedValue(null);
-    fetchCollection.mockResolvedValue([LAPTOP_A]);
+    fetchAllLaptops.mockRejectedValue(new Error("network error"));
 
-    const result = await getCatalog();
-
-    const ids = result.map((p) => p.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it("returns results from collections that succeed even if others fail", async () => {
-    getCached.mockResolvedValue(null);
-    fetchCollection
-      .mockResolvedValueOnce([LAPTOP_A])
-      .mockRejectedValue(new Error("network error"));
-
-    const result = await getCatalog();
-
-    expect(result).toHaveLength(1);
-    expect(result[0].id).toBe("test-laptop-a");
+    await expect(getCatalog()).rejects.toThrow("network error");
+    expect(setCached).not.toHaveBeenCalled();
   });
 
   it("does not cache an empty result", async () => {
     getCached.mockResolvedValue(null);
-    fetchCollection.mockRejectedValue(new Error("network error"));
+    fetchAllLaptops.mockResolvedValue([]);
 
     const result = await getCatalog();
 
@@ -89,15 +77,15 @@ describe("getCatalog", () => {
 
   it("serves subsequent calls from the in-process memo when KV is cold", async () => {
     getCached.mockResolvedValue(null);
-    fetchCollection.mockResolvedValue([LAPTOP_A, NON_LAPTOP]);
+    fetchAllLaptops.mockResolvedValue([HIT_A, HIT_B]);
 
     const first = await getCatalog();
-    expect(fetchCollection).toHaveBeenCalled();
+    expect(fetchAllLaptops).toHaveBeenCalled();
 
-    fetchCollection.mockClear();
+    fetchAllLaptops.mockClear();
     const second = await getCatalog();
 
     expect(second).toEqual(first);
-    expect(fetchCollection).not.toHaveBeenCalled();
+    expect(fetchAllLaptops).not.toHaveBeenCalled();
   });
 });
