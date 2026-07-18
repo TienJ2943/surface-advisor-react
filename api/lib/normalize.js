@@ -55,6 +55,14 @@ function buildSpecChips({ disp, proc, ram, stor }) {
 // Statuses JB Hi-Fi's own site renders as purchasable right now.
 const IN_STOCK_STATUSES = new Set(["InStock", "LimitedStock"]);
 
+// JB Hi-Fi vendors include sub-brand variants ("LENOVO - YOGA", "HP VICTUS",
+// "DELL XPS") that would fragment the brand filter; the first word is the
+// parent brand for every vendor in the live catalog.
+function parentBrand(vendor) {
+  if (!vendor) return "Unknown";
+  return vendor.split(/[\s-]+/)[0];
+}
+
 // Normalizes a record from JB Hi-Fi's Algolia index (shopify_products_families).
 // Records are pre-filtered to the Laptops category by the search query, so no
 // title-keyword gate is needed (MacBook titles never say "laptop").
@@ -71,7 +79,7 @@ export function normalizeHit(hit) {
     imageUrl: hit.product_image ?? null,
     url: `https://www.jbhifi.com.au/products/${hit.handle}`,
     retailer: "JB Hi-Fi",
-    brand: hit.vendor ?? "Unknown",
+    brand: parentBrand(hit.vendor),
     cat: classifyCategory(hit.title),
     uses: inferUses(price),
     inStock: IN_STOCK_STATUSES.has(hit.availability?.overallStatus),

@@ -267,4 +267,14 @@ describe("normalizeHit", () => {
     expect(normalizeHit({ title: "No handle" })).toBeNull();
     expect(normalizeHit({ handle: "no-title" })).toBeNull();
   });
+
+  it("collapses sub-brand vendors into their parent brand", () => {
+    const withVendor = (vendor) => normalizeHit({ ...HITS.dell, vendor }).brand;
+    expect(withVendor("LENOVO - YOGA")).toBe("LENOVO");
+    expect(withVendor("HP VICTUS")).toBe("HP");
+    expect(withVendor("HP OMEN")).toBe("HP");
+    expect(withVendor("DELL XPS")).toBe("DELL");
+    expect(withVendor("AFTERSHOCK PC")).toBe("AFTERSHOCK");
+    expect(withVendor("MICROSOFT")).toBe("MICROSOFT");
+  });
 });
