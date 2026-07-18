@@ -8,8 +8,6 @@ function getCompareRows(a, b) {
     { label: "RAM", a: a.ram, b: b.ram, winner: parseInt(a.ram) >= parseInt(b.ram) ? "A" : "B" },
     { label: "Storage", a: a.stor, b: b.stor, winner: parseInt(a.stor) >= parseInt(b.stor) ? "A" : "B" },
     { label: "Display", a: a.disp, b: b.disp },
-    { label: "Weight", a: a.wt, b: b.wt, winner: parseFloat(a.wt) <= parseFloat(b.wt) ? "A" : "B" },
-    { label: "Battery", a: a.bat, b: b.bat, winner: parseInt(a.bat) >= parseInt(b.bat) ? "A" : "B" },
     { label: "Category", a: a.cat, b: b.cat },
     { label: "Brand", a: a.brand, b: b.brand },
   ];
