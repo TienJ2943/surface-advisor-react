@@ -66,7 +66,7 @@ export default function ProductCard({
           {product.name}
         </h3>
 
-        <p className="mb-2 text-[10px] text-slate-500">{product.tag}</p>
+        <p className="mb-2 text-[10px] text-slate-500">{product.retailer}</p>
 
         <div className="mb-2 flex flex-wrap gap-1">
           {product.specs.slice(0, 3).map((spec) => (
