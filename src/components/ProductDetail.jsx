@@ -2,7 +2,20 @@ import { money } from "../utils/format";
 import React from "react";
 
 
-const rows = [
+const SPEC_ROWS = [
+  ["CPU", "cpu"],
+  ["GPU", "gpu"],
+  ["RAM", "ram"],
+  ["Storage", "storage"],
+  ["Display", "display"],
+  ["OS", "os"],
+  ["Weight", "weight"],
+  ["Battery", "battery"],
+];
+
+// Fallback for products without facet data (or stale cached products
+// predating the specifications field): the title-parsed fields.
+const FALLBACK_ROWS = [
   ["Category", "cat"],
   ["Processor", "proc"],
   ["RAM", "ram"],
@@ -13,6 +26,12 @@ const rows = [
 export default function ProductDetail({ product, selectedBundle, onClose }) {
   if (!product) return null;
 
+  const specifications = product.specifications ?? {};
+  const rows =
+    Object.keys(specifications).length > 0
+      ? SPEC_ROWS.filter(([, key]) => specifications[key]).map(([label, key]) => [label, specifications[key]])
+      : FALLBACK_ROWS.map(([label, key]) => [label, product[key]]);
+
   return (
     <section className="mt-3.5 rounded-xl border border-slate-200 bg-white p-4">
       <button type="button" onClick={onClose} aria-label="Close" className="float-right text-base text-slate-500 hover:text-slate-900">
@@ -21,12 +40,13 @@ export default function ProductDetail({ product, selectedBundle, onClose }) {
       <h3 className="mb-1 text-sm font-medium text-slate-900">{product.name}</h3>
       <p className="mb-3 text-xs text-slate-500">{product.retailer}</p>
 
+      <p className="mb-1 text-[10px] font-medium uppercase tracking-widest text-slate-400">Specifications</p>
       <table className="w-full table-fixed border-collapse text-xs">
         <tbody>
-          {rows.map(([label, key]) => (
-            <tr key={key} className="border-b border-slate-200">
+          {rows.map(([label, value]) => (
+            <tr key={label} className="border-b border-slate-200">
               <td className="w-[42%] py-1.5 text-slate-500">{label}</td>
-              <td className="py-1.5 font-medium text-slate-900">{product[key]}</td>
+              <td className="py-1.5 font-medium text-slate-900">{value}</td>
             </tr>
           ))}
           <tr className="border-b border-slate-200">
