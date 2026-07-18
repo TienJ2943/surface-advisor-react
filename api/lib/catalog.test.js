@@ -5,7 +5,7 @@ vi.mock("./cache.js", () => ({ getCached: vi.fn(), setCached: vi.fn() }));
 
 import { fetchCollection } from "./jbhifi.js";
 import { getCached, setCached } from "./cache.js";
-import { getCatalog } from "./catalog.js";
+import { getCatalog, __clearCatalogMemoForTests } from "./catalog.js";
 
 const LAPTOP_A = {
   title: "Test Laptop A 14-inch Intel N100 256GB",
@@ -28,6 +28,7 @@ const NON_LAPTOP = {
 describe("getCatalog", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    __clearCatalogMemoForTests();
   });
 
   it("returns the cached catalog on a cache hit without fetching", async () => {
@@ -84,5 +85,19 @@ describe("getCatalog", () => {
 
     expect(result).toEqual([]);
     expect(setCached).not.toHaveBeenCalled();
+  });
+
+  it("serves subsequent calls from the in-process memo when KV is cold", async () => {
+    getCached.mockResolvedValue(null);
+    fetchCollection.mockResolvedValue([LAPTOP_A, NON_LAPTOP]);
+
+    const first = await getCatalog();
+    expect(fetchCollection).toHaveBeenCalled();
+
+    fetchCollection.mockClear();
+    const second = await getCatalog();
+
+    expect(second).toEqual(first);
+    expect(fetchCollection).not.toHaveBeenCalled();
   });
 });

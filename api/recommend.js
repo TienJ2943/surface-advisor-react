@@ -52,7 +52,7 @@ const tools = [
   {
     name: "search_products",
     description:
-      "Search the Surface product catalog by customer criteria. Call this when the customer describes their needs to find matching devices. Always call this before making recommendations.",
+      "Search the JB Hi-Fi laptop catalog by customer criteria. Call this when the customer describes their needs to find matching devices. Always call this before making recommendations.",
     input_schema: {
       type: "object",
       properties: {

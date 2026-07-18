@@ -42,7 +42,7 @@ export default function App() {
   const filteredProducts = useMemo(() => filterProducts(products, filters), [products, filters]);
   const filteredBundles = useMemo(() => filterBundles(bundles, filters.uses), [filters.uses]);
 
-  const selectedProduct = filteredProducts.find((product) => product.id === selectedProductId) || null;
+  const selectedProduct = products.find((product) => product.id === selectedProductId) || null;
   const selectedBundle = bundles.find((bundle) => bundle.id === selectedBundleId) || null;
   const productA = products.find((product) => product.id === compareA) || null;
   const productB = products.find((product) => product.id === compareB) || null;

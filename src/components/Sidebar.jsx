@@ -43,7 +43,7 @@ export default function Sidebar({ filters, onToggle, onPriceChange, onReset, bra
             className="w-full"
             type="range"
             min="400"
-            max="3200"
+            max="5000"
             step="50"
             value={filters.maxPrice}
             onChange={(event) => onPriceChange(Number(event.target.value))}

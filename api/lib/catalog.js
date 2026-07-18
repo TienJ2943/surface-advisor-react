@@ -23,9 +23,18 @@ const COLLECTION_HANDLES = [
   "home-office-essentials-computers-and-laptops",
 ];
 
+// Second-tier, in-process memo. Covers the common case where no Vercel KV
+// store is provisioned (getCached always returns null), so we don't re-fetch
+// all ~15 collections on every request within the same server instance.
+let memo = null; // { products, expiresAt }
+
 export async function getCatalog() {
   const cached = await getCached(CACHE_KEY);
   if (cached) return cached;
+
+  if (memo && memo.expiresAt > Date.now()) {
+    return memo.products;
+  }
 
   const results = await Promise.allSettled(COLLECTION_HANDLES.map(fetchCollection));
 
@@ -44,7 +53,14 @@ export async function getCatalog() {
 
   if (products.length > 0) {
     await setCached(CACHE_KEY, products, CACHE_TTL_SECONDS);
+    memo = { products, expiresAt: Date.now() + CACHE_TTL_SECONDS * 1000 };
   }
 
   return products;
+}
+
+// Test-only hook: clears the in-process memo so tests don't leak state
+// across cases within the same module instance.
+export function __clearCatalogMemoForTests() {
+  memo = null;
 }
