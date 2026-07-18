@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Sidebar from "./components/Sidebar";
 import Tabs from "./components/Tabs";
 import ProductGrid from "./components/ProductGrid";
@@ -6,9 +6,10 @@ import ProductDetail from "./components/ProductDetail";
 import BundleGrid from "./components/BundleGrid";
 import ComparePanel from "./components/ComparePanel";
 import AiAdvisor from "./components/AiAdvisor";
-import { products } from "./data/products";
 import { bundles } from "./data/bundles";
 import { filterBundles, filterProducts, toggleArrayItem } from "./utils/filterProducts";
+import { fetchProducts } from "./utils/api";
+import { deriveFilterOptions } from "./utils/deriveFilterOptions";
 
 const initialFilters = {
   uses: [],
@@ -26,8 +27,19 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("products");
   const [compareA, setCompareA] = useState(null);
   const [compareB, setCompareB] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [productsError, setProductsError] = useState(false);
 
-  const filteredProducts = useMemo(() => filterProducts(products, filters), [filters]);
+  useEffect(() => {
+    fetchProducts()
+      .then((fetched) => setProducts(fetched))
+      .catch(() => setProductsError(true))
+      .finally(() => setLoadingProducts(false));
+  }, []);
+
+  const filterOptions = useMemo(() => deriveFilterOptions(products), [products]);
+  const filteredProducts = useMemo(() => filterProducts(products, filters), [products, filters]);
   const filteredBundles = useMemo(() => filterBundles(bundles, filters.uses), [filters.uses]);
 
   const selectedProduct = filteredProducts.find((product) => product.id === selectedProductId) || null;
@@ -67,6 +79,8 @@ export default function App() {
         onToggle={handleToggleFilter}
         onPriceChange={(maxPrice) => setFilters((current) => ({ ...current, maxPrice }))}
         onReset={resetFilters}
+        brands={filterOptions.brands}
+        rams={filterOptions.rams}
       />
 
       <main className="min-w-0 flex-1 overflow-y-auto p-4">
@@ -77,7 +91,17 @@ export default function App() {
           compareCount={[compareA, compareB].filter(Boolean).length}
         />
 
-        {activeTab === "products" && (
+        {loadingProducts && (
+          <div className="py-10 text-center text-sm text-slate-500">Loading live JB Hi-Fi catalog…</div>
+        )}
+
+        {!loadingProducts && productsError && (
+          <div className="py-10 text-center text-sm text-red-600">
+            Couldn't load the product catalog. Please refresh the page.
+          </div>
+        )}
+
+        {!loadingProducts && !productsError && activeTab === "products" && (
           <>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-medium text-slate-900">Recommended products</h2>
@@ -105,7 +129,7 @@ export default function App() {
           </>
         )}
 
-        {activeTab === "bundles" && (
+        {!loadingProducts && !productsError && activeTab === "bundles" && (
           <BundleGrid
             bundles={filteredBundles}
             selectedBundleId={selectedBundleId}
@@ -114,7 +138,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === "compare" && (
+        {!loadingProducts && !productsError && activeTab === "compare" && (
           <ComparePanel
             productA={productA}
             productB={productB}
@@ -126,6 +150,7 @@ export default function App() {
 
       <AiAdvisor
         ref={advisorRef}
+        products={products}
         onSelectProduct={(id) => {
           setSelectedProductId(id);
           setActiveTab("products");
