@@ -111,6 +111,7 @@ export default function App() {
               <h2 className="text-sm font-medium text-slate-900">Recommended products</h2>
               <div className="flex items-center gap-2">
                 <select
+                  aria-label="Sort products"
                   className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] text-slate-600"
                   value={sortKey}
                   onChange={(event) => setSortKey(event.target.value)}
